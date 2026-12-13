@@ -31,3 +31,6 @@ frontend/.vite/
 .playwright-cli/
 .playwright-mcp/
 *.tsbuildinfo
+
+# Local QA screenshots
+output/

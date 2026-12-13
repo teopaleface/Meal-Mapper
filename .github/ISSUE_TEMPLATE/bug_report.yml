@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in Meal Mapper does not work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. docker compose up --build
+        2. Open http://127.0.0.1:5173 and ...
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How you run it
+      options:
+        - Docker (docker compose up)
+        - Local Python + Neo4j Desktop
+        - Jupyter notebook
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model server and models
+      description: For example "Ollama, gpt-oss:20b + nomic-embed-text" or "offline mode".
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant output. Remove passwords, API keys and tokens first.
+      render: text

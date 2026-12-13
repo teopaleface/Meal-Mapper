@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a new data source, query, workspace or improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The question or task Meal Mapper cannot handle today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: How it could work. Mention any schema or data-contract change.
+  - type: checkboxes
+    id: grounding
+    attributes:
+      label: Grounding
+      options:
+        - label: The change keeps answers limited to facts in the graph and keeps generated Cypher read-only.

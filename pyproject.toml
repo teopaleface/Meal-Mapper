@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "foodgraph-kg-assistant"
-version = "0.1.0"
-description = "Grounded, queryable, auditable FoodGraph course assistant"
+version = "1.0.0"
+description = "Meal Mapper: grounded, auditable answers about packaged food from an Open Food Facts knowledge graph"
 requires-python = ">=3.11"
 
 [tool.setuptools.packages.find]

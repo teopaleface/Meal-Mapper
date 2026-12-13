@@ -1,72 +1,60 @@
-# Contributing to FoodGraph
+# Contributing to Meal Mapper
 
-This repository is optimized for four contributors and a short demo sprint. GitHub issues and pull requests are the work log; `main` must remain demoable.
+Bug reports, data fixes, model reports and pull requests are welcome.
 
-## Workstreams
+## Before you start
 
-| Owner | Workstream | Branch prefix |
-|---|---|---|
-| P1 | snapshot, normalization, data validation | `data/` |
-| P2 | Neo4j schema, import, indexes | `graph/` |
-| P3 | retrieval, Text2Cypher, grounded answers | `rag/` |
-| P4 | provenance, notebook integration, audit/release | `audit/` |
+- For a bug, open an issue with the steps, what you expected and what you saw.
+- For a larger change, such as a new data source, a schema change or a new
+  workspace, open an issue first so we can agree on the approach before you
+  write code.
+- Issues labelled `good first issue` are small and self-contained.
+- Questions and ideas go to
+  [Discussions](https://github.com/teopaleface/Meal-Mapper/discussions).
 
-Names can be assigned to P1-P4 in the GitHub project without changing these contracts. Ownership means first reviewer and conflict resolver, not exclusive access.
+## Set up
 
-## Issue to merge
+Follow the [quick start](README.md#quick-start-with-docker) for the Docker
+stack, or [run without Docker](README.md#run-without-docker) for a local Python
+and Neo4j setup that is easier to debug.
 
-1. Pick an unblocked item from `docs/07_ISSUE_BACKLOG.md`, assign it, and comment `Claimed by P#`.
-2. Start from current `main`:
-
-   ```bash
-   git switch main
-   git pull --ff-only
-   git switch -c data/FG-001-short-slug
-   ```
-
-   Use the prefix for your workstream and the issue ID in every branch name.
-3. Keep one issue per branch and one focused pull request per issue. Small commits are preferred; use imperative commit subjects.
-4. Before handoff, update from `main` and run the issue acceptance checks:
-
-   ```bash
-   git fetch origin
-   git rebase origin/main
-   python -m unittest discover -s tests -v
-   ```
-
-5. Open a pull request with the template. Link the issue with `Closes #<number>` and record exact commands and results.
-6. Obtain one approval from a contributor other than the author. Contract changes also require the affected workstream owner.
-7. Squash-merge only after required checks pass. Delete the branch after merge.
-
-Do not push directly to `main`, merge a red build, self-approve, or force-push a shared branch.
-
-## Shared-file and conflict rules
-
-The final notebook, `environment.yml`, `README.md`, `.env.example`, and files in `docs/` are shared. Before editing one, announce the file and issue in the relevant GitHub issue. Only one open pull request may modify a shared file at a time.
-
-If a conflict occurs:
-
-1. stop editing and notify both issue owners;
-2. the file's workstream owner rebases and resolves it locally;
-3. preserve both intended behaviors—never accept an entire file with `--ours` or `--theirs` without review;
-4. rerun the affected checks and request a fresh approval.
-
-Schema or data-contract changes are proposed first in `docs/08_DECISIONS.md`. Downstream code must not merge until the decision and contract change merge.
-
-## Required local checks
-
-Run the checks relevant to the change and list them in the pull request:
+## Checks before a pull request
 
 ```bash
 python scripts/validate_fixture.py
+python scripts/validate_artifacts.py
 python -m unittest discover -s tests -v
-python scripts/smoke_test.py
 ```
 
-`smoke_test.py` requires the local `foodgraph` database. Import changes must also run `python scripts/import_graph.py` twice and demonstrate unchanged node and relationship counts. Notebook changes follow `docs/05_TEST_PLAN.md`.
+CI runs these three on every pull request. Depending on what you changed, also
+run:
 
-Never commit `.env`, passwords, API keys, tokens, generated credentials, or notebook outputs containing them. Results are exploration of crowdsourced label data, not medical or nutritional advice.
+- `python scripts/smoke_test.py` for graph or retrieval changes (needs the
+  local `foodgraph` database);
+- `python scripts/import_graph.py` twice for importer changes, and show that
+  the node and relationship counts do not change on the second run;
+- `cd frontend && npm run typecheck && npm run build` for frontend changes;
+- `python scripts/preflight.py --include-notebook` for notebook changes.
 
-## Handoff
+## Rules every change keeps
 
-A handoff comment contains: issue ID, branch/PR link, changed files, commands with pass/fail results, known limitation, and the next unblocked issue. A task is not done until its acceptance checks and dependency gates pass.
+- Answers come only from the retrieved graph. A change must not let a model
+  state a product, allergen or nutrition fact that the returned subgraph does
+  not contain.
+- Generated Cypher stays visible to the user and read-only.
+- A missing allergen declaration is never presented as proof of absence.
+- Schema or data-contract changes are recorded in `docs/03_DATA_CONTRACT.md`
+  and `docs/08_DECISIONS.md` in the same pull request.
+- Data keeps its license and attribution (see `NOTICE.md`).
+- Never commit `.env`, passwords, API keys, tokens or notebook output that
+  contains them. CI fails on anything that looks like a key.
+
+The full list is in [docs/18_PRODUCT_INVARIANTS.md](docs/18_PRODUCT_INVARIANTS.md).
+
+## Pull requests
+
+1. Fork the repository and branch from `main`.
+2. Keep one change per pull request, with a short description of what changed
+   and why. Link the issue with `Closes #123`.
+3. Paste the output of the checks you ran.
+4. Pull requests are squash-merged once CI passes and a maintainer approves.
